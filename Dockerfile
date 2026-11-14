@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN useradd --create-home app
+RUN chmod +x start.sh && useradd --create-home app
 USER app
 
-CMD ["sh", "-c", "alembic upgrade head && gunicorn --workers 4 --bind 0.0.0.0:5000 app.web_app.main:app"]
+CMD ["./start.sh"]

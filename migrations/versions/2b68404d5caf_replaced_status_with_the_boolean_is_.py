@@ -38,13 +38,19 @@ def downgrade():
         "services",
         sa.Column(
             "status",
-            postgresql.ENUM("ACTIVE", "INACTIVE", name="servicestatus"),
-            autoincrement=False,
+            postgresql.ENUM(
+                "ACTIVE", "INACTIVE", name="servicestatus", create_type=False
+            ),
             nullable=True,
         ),
     )
     op.execute(
-        "UPDATE services SET status = CASE WHEN is_active THEN 'ACTIVE' ELSE 'INACTIVE' END"
+        """
+        UPDATE services
+        SET status = (
+            CASE WHEN is_active THEN 'ACTIVE' ELSE 'INACTIVE' END
+        )::servicestatus
+        """
     )
     op.alter_column("services", "status", nullable=False)
 
